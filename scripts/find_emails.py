@@ -6,7 +6,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, urldefrag
 
-EMAIL_RE = re.compile(r"(?i)(?<![\\w.+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}(?![\\w.-])")
+EMAIL_RE = re.compile(r"(?i)(?<![\w.+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}(?![\w.-])")
 DEFAULT_PATTERNS = ["contact", "support", "about", "team", "email", "reach", "staff", "inquiry", "enquir", "get-in-touch", "directory"]
 
 def normalize_url(url: str) -> str:
@@ -52,7 +52,7 @@ async def crawl(urls: list[str], max_depth: int, max_pages: int, verbose: bool) 
                         continue
                     html = getattr(response, "html", "") or ""
                     markdown = getattr(response, "markdown", "") or ""
-                    found = extract_emails(html + "\\n" + markdown)
+                    found = extract_emails(html + "\n" + markdown)
                     page_path = urlparse(current).path or "/"
                     for email in found: results[host][email].add(page_path)
                     if verbose: print(f"[ok] {current} — {len(found)} email(s)", file=sys.stderr)
@@ -76,7 +76,7 @@ def format_results(results: dict) -> str:
         lines += ["", f"## {domain}"]
         for email, paths in sorted(results[domain].items()):
             lines += [f"  • {email}", f"    Found on: {', '.join(sorted(paths))}"]
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 async def main_async(args):
     if args.from_file:
@@ -87,7 +87,7 @@ async def main_async(args):
     summary = {"summary": {"domains_crawled": len(results), "total_unique_emails": sum(len(v) for v in results.values())},
       "emails_by_domain": {d: {"emails": {e: sorted(paths) for e, paths in sorted(items.items())}, "count": len(items)} for d, items in sorted(results.items())}}
     output = json.dumps(summary, indent=2) if args.json else format_results(results)
-    if args.output: Path(args.output).write_text(output + "\\n", encoding="utf-8")
+    if args.output: Path(args.output).write_text(output + "\n", encoding="utf-8")
     if not args.quiet or args.output: print(output)
     elif args.quiet:
         for domain in sorted(results):
